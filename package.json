@@ -1,0 +1,29 @@
+{
+  "name": "telegram-growth-os",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.1.0",
+    "@grammyjs/runner": "^2.0.3",
+    "@supabase/supabase-js": "^2.45.4",
+    "bullmq": "^5.12.12",
+    "dotenv": "^16.4.5",
+    "fastify": "^5.8.5",
+    "grammy": "^1.30.0",
+    "ioredis": "^5.4.1",
+    "openai": "^4.67.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}
