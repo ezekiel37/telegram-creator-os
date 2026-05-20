@@ -22,6 +22,7 @@ export type PurchaseStatus =
   | "refunded"
   | "revoked";
 export type BotEventLevel = "info" | "warning" | "error";
+export type FileSearchDocumentStatus = "processing" | "active" | "failed";
 
 type Table<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   Row: Row;
@@ -146,6 +147,32 @@ export type Database = {
         created_at: string;
         updated_at: string;
       }>;
+      community_file_search_stores: Table<{
+        id: string;
+        community_id: string;
+        provider: string;
+        store_name: string;
+        display_name: string | null;
+        embedding_model: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      community_file_search_documents: Table<{
+        id: string;
+        community_id: string;
+        file_search_store_id: string;
+        provider: string;
+        document_name: string | null;
+        operation_name: string | null;
+        display_name: string;
+        mime_type: string;
+        size_bytes: number;
+        status: FileSearchDocumentStatus;
+        error_message: string | null;
+        created_by_platform_user_id: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
       products: Table<ProductRow>;
       purchases: Table<{
         id: string;
@@ -237,6 +264,7 @@ export type Database = {
       purchase_status: PurchaseStatus;
       bot_event_level: BotEventLevel;
       membership_role: "owner" | "admin" | "viewer";
+      file_search_document_status: FileSearchDocumentStatus;
     };
     CompositeTypes: Record<string, never>;
   };

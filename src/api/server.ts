@@ -1,17 +1,27 @@
 import type { Bot } from "grammy";
+import multipart from "@fastify/multipart";
 import Fastify from "fastify";
 import { ZodError } from "zod";
 import { env } from "../config/env.js";
 import { RepositoryError } from "../db/errors.js";
-import { DomainError } from "../domain/errors.js";
+import { DomainError, MissingFileUploadError } from "../domain/errors.js";
 import { buildDailyReport } from "../services/analytics.js";
 import { addKnowledgeEntry } from "../services/knowledge.js";
 import { listActiveProducts } from "../services/products.js";
+import { uploadKnowledgeFile } from "../services/file-search.js";
+import { assertAllowedKnowledgeFile, sanitizeUploadDisplayName } from "./files.js";
 import { requireAdminApiKey } from "./security.js";
 import { createKnowledgeBodySchema, uuidParamsSchema } from "./schemas.js";
 
 export function createServer(bot: Bot) {
   const server = Fastify({ logger: true });
+
+  server.register(multipart, {
+    limits: {
+      files: 1,
+      fileSize: 20 * 1024 * 1024
+    }
+  });
 
   server.setErrorHandler((error, _request, reply) => {
     if (error instanceof ZodError) {
@@ -87,6 +97,33 @@ export function createServer(bot: Bot) {
     });
 
     return { id };
+  });
+
+  server.post("/api/communities/:communityId/knowledge/files", async (request) => {
+    const params = uuidParamsSchema.parse(request.params);
+    const file = await request.file();
+
+    if (!file) {
+      throw new MissingFileUploadError();
+    }
+
+    assertAllowedKnowledgeFile(file);
+
+    const buffer = await file.toBuffer();
+    const arrayBuffer = new ArrayBuffer(buffer.byteLength);
+    new Uint8Array(arrayBuffer).set(buffer);
+    const uploaded = await uploadKnowledgeFile({
+      communityId: params.communityId,
+      file: new Blob([arrayBuffer], { type: file.mimetype }),
+      displayName: sanitizeUploadDisplayName(file.filename),
+      mimeType: file.mimetype,
+      sizeBytes: buffer.byteLength
+    });
+
+    return {
+      ok: true,
+      file: uploaded
+    };
   });
 
   server.get("/api/communities/:communityId/products", async (request) => {

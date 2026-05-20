@@ -15,6 +15,8 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().min(1).optional(),
   GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
   GEMINI_CHAT_MODEL: z.string().default("gemini-2.0-flash"),
+  GEMINI_FILE_SEARCH_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_FILE_SEARCH_EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
   OPENAI_API_KEY: z.string().min(1).optional(),
   OPENAI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   OPENAI_CHAT_MODEL: z.string().default("gpt-4.1-mini")

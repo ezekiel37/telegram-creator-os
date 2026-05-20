@@ -14,3 +14,17 @@ export class ProductUnavailableError extends DomainError {
     this.name = "ProductUnavailableError";
   }
 }
+
+export class UnsupportedFileTypeError extends DomainError {
+  constructor(mimeType: string) {
+    super(`Unsupported file type: ${mimeType}`, "UNSUPPORTED_FILE_TYPE");
+    this.name = "UnsupportedFileTypeError";
+  }
+}
+
+export class MissingFileUploadError extends DomainError {
+  constructor() {
+    super("Missing multipart file", "MISSING_FILE_UPLOAD");
+    this.name = "MissingFileUploadError";
+  }
+}

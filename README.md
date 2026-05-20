@@ -34,6 +34,7 @@ Privacy-first Telegram admin and creator commerce OS.
 - `GET /health`
 - `POST /telegram/webhook`
 - `POST /api/communities/:communityId/knowledge`
+- `POST /api/communities/:communityId/knowledge/files`
 - `GET /api/communities/:communityId/products`
 - `GET /api/communities/:communityId/report`
 
@@ -82,3 +83,13 @@ OPENAI_CHAT_MODEL=gpt-4.1-mini
 ```
 
 Knowledge embeddings are stored in `embedding vector(1536)`. The Gemini provider requests `outputDimensionality: 1536` to match the database schema.
+
+Gemini File Search is also supported for uploaded admin/creator documents. Run both migrations, then upload one knowledge file as multipart form data:
+
+```powershell
+curl.exe -X POST "http://localhost:3000/api/communities/<community-id>/knowledge/files" `
+  -H "Authorization: Bearer <ADMIN_API_KEY>" `
+  -F "file=@C:\path\to\faq.pdf"
+```
+
+Supported MVP file types: PDF, plain text, Markdown, CSV, JSON, and DOCX. Uploaded files are sent directly to Gemini File Search; Supabase stores only store/document metadata.

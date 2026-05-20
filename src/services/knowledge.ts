@@ -1,6 +1,7 @@
 import { supabase } from "../db/supabase.js";
 import { requireDbData, throwIfDbError } from "../db/errors.js";
 import { answerFromKnowledge, createEmbedding } from "./ai.js";
+import { askFileSearchKnowledge } from "./file-search.js";
 
 export async function addKnowledgeEntry(input: {
   communityId: string;
@@ -30,6 +31,11 @@ export async function askKnowledge(input: {
   communityId: string;
   question: string;
 }): Promise<string> {
+  const fileSearchAnswer = await askFileSearchKnowledge(input);
+  if (fileSearchAnswer) {
+    return fileSearchAnswer;
+  }
+
   const embedding = await createEmbedding(input.question);
   const { data, error } = await supabase.rpc("match_knowledge_entries", {
     query_embedding: embedding,
